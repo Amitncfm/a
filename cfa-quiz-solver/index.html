@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Mobile-first CFA Quiz Solver for standalone and Level II vignette MCQs with hints, explanations, offline localStorage persistence, and synthesized Web Audio study music.">
   <title>CFA Quiz Solver — Mobile Study Companion</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFE066' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M12 26l20-10 20 10-20 10z' fill='%23FF85A1' stroke='%23111827' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M20 31v11c6 6 18 6 24 0V31' fill='none' stroke='%23111827' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
     /* ==========================================================================
        CFA Quiz Solver — Mobile-First High-Contrast Design System
@@ -139,7 +140,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: linear-gradient(120deg, var(--yellow-bright) 0%, #FFB5A7 55%, var(--pink-vibrant) 100%);
       border-bottom: 2px solid var(--border-dark);
     }
@@ -175,14 +176,15 @@
     .brand-lockup {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
+      flex: 1;
     }
 
     .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
       background: var(--cream);
       border: 2px solid var(--border-dark);
       display: flex;
@@ -193,15 +195,20 @@
       box-shadow: 0 2px 0 rgba(17, 24, 39, 0.15);
     }
 
+    .app-header.is-quiz-flow .brand-badge {
+      display: none;
+    }
+
     .brand-text {
       min-width: 0;
+      flex: 1;
     }
 
     .app-title {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.2;
       color: var(--ink-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -210,7 +217,7 @@
 
     .app-subtitle {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--ink-secondary);
       white-space: nowrap;
@@ -226,6 +233,7 @@
     }
 
     .audio-pill-btn {
+      min-width: 48px;
       min-height: 48px;
       padding: 0 10px;
       border-radius: var(--radius-md);
@@ -234,11 +242,21 @@
       color: var(--ink-primary);
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       font-size: 12px;
       font-weight: 800;
       box-shadow: var(--shadow-tactile);
       transition: transform 0.14s ease, background-color 0.18s ease;
+    }
+
+    @media (max-width: 429px) {
+      .audio-pill-btn {
+        padding: 0 8px;
+      }
+      .audio-pill-label {
+        display: none;
+      }
     }
 
     .audio-pill-btn:active {
@@ -2836,6 +2854,7 @@
         });
 
         const isQuizFlow = viewName === 'solver' || viewName === 'results';
+        document.getElementById('appHeader').classList.toggle('is-quiz-flow', isQuizFlow);
         el.bottomNav.classList.toggle('hidden', isQuizFlow);
         el.btnBackToHome.classList.toggle('hidden', !isQuizFlow);
 
