@@ -1,0 +1,3674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Mobile-first CFA Quiz Solver for standalone and Level II vignette MCQs with hints, explanations, offline localStorage persistence, and synthesized Web Audio study music.">
+  <title>CFA Quiz Solver — Mobile Study Companion</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFE066' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M12 26l20-10 20 10-20 10z' fill='%23FF85A1' stroke='%23111827' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M20 31v11c6 6 18 6 24 0V31' fill='none' stroke='%23111827' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    /* ==========================================================================
+       CFA Quiz Solver — Mobile-First High-Contrast Design System
+       ========================================================================== */
+    :root {
+      --yellow-bright: #FFE066;
+      --yellow-warm: #FFD166;
+      --pink-vibrant: #FF85A1;
+      --pink-deep: #FF6B9D;
+      --cream: #FFFDF5;
+      --blush: #FFF0F5;
+      --white: #FFFFFF;
+
+      --mint: #2EC4B6;
+      --mint-soft: #D8F8F0;
+      --coral: #FF595E;
+      --coral-soft: #FFE3E3;
+
+      /* Mandatory High-Contrast Dark Typography (>= 7:1 contrast) */
+      --ink-primary: #111827;
+      --ink-secondary: #1F2937;
+
+      --border-dark: #1F2937;
+      --border-soft: rgba(31, 41, 55, 0.16);
+
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-xl: 22px;
+
+      --shadow-card: 0 4px 14px rgba(17, 24, 39, 0.08);
+      --shadow-tactile: 0 3px 0 rgba(17, 24, 39, 0.16);
+      --shadow-shell: 0 18px 50px rgba(17, 24, 39, 0.18);
+
+      --font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background: linear-gradient(145deg, #FFF7D6 0%, #FFE5EC 52%, #FFFDF5 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      color: var(--ink-primary);
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       Mobile Viewport Lock & Centered Desktop Shell
+       ========================================================================== */
+    .app-viewport {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow-x: hidden;
+    }
+
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 2px solid var(--border-soft);
+      border-right: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-shell);
+    }
+
+    @media (min-width: 460px) {
+      .app-viewport {
+        padding: 14px 12px;
+        align-items: center;
+      }
+
+      .phone-shell {
+        height: min(94dvh, 860px);
+        border-radius: 28px;
+        border: 2px solid var(--border-dark);
+      }
+    }
+
+    /* ==========================================================================
+       Top App Header
+       ========================================================================== */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: linear-gradient(120deg, var(--yellow-bright) 0%, #FFB5A7 55%, var(--pink-vibrant) 100%);
+      border-bottom: 2px solid var(--border-dark);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .icon-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(17, 24, 39, 0.15);
+    }
+
+    .app-header.is-quiz-flow .brand-badge {
+      display: none;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .audio-pill-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease, background-color 0.18s ease;
+    }
+
+    @media (max-width: 429px) {
+      .audio-pill-btn {
+        padding: 0 8px;
+      }
+      .audio-pill-label {
+        display: none;
+      }
+    }
+
+    .audio-pill-btn:active {
+      transform: translateY(2px);
+    }
+
+    .audio-pill-btn[aria-pressed="true"] {
+      background: var(--yellow-bright);
+    }
+
+    .audio-pill-btn.is-playing {
+      background: var(--mint-soft);
+    }
+
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .audio-pill-btn.is-playing .eq-bars {
+      display: inline-flex;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      height: 6px;
+      background: var(--ink-primary);
+      border-radius: 2px;
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+
+    .eq-bars span:nth-child(2) {
+      animation-delay: 0.2s;
+      height: 11px;
+    }
+
+    .eq-bars span:nth-child(3) {
+      animation-delay: 0.4s;
+      height: 8px;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* ==========================================================================
+       Main Scroll Area & View Transitions
+       ========================================================================== */
+    .app-main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 22px;
+      background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%);
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      animation: viewFadeIn 0.24s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       Hero Card & Library Stats
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, var(--yellow-warm) 48%, #FFB5C2 100%);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-tactile);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .hero-heading {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .hero-audio-settings-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-tactile);
+      flex-shrink: 0;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    /* ==========================================================================
+       Import & Quick Download Actions
+       ========================================================================== */
+    .import-actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action-card-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-tactile);
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .action-card-btn:active {
+      transform: translateY(2px);
+    }
+
+    .action-upload {
+      background: var(--yellow-bright);
+    }
+
+    .action-paste {
+      background: var(--pink-vibrant);
+    }
+
+    .action-download-app {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--mint-soft);
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease;
+    }
+
+    .action-download-app:active {
+      transform: translateY(2px);
+    }
+
+    /* ==========================================================================
+       Section Headers & Quiz Library Cards
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .section-title-lg {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .text-link-btn {
+      min-height: 48px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-card {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .quiz-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-dark);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .badge-topic {
+      background: var(--yellow-bright);
+    }
+
+    .badge-vignette {
+      background: #FFD6E0;
+    }
+
+    .badge-count {
+      background: var(--blush);
+    }
+
+    .badge-score {
+      background: var(--mint-soft);
+    }
+
+    .quiz-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .quiz-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-start-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, var(--pink-vibrant) 100%);
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease;
+    }
+
+    .quiz-start-btn:active {
+      transform: translateY(2px);
+    }
+
+    .quiz-icon-action {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-tactile);
+      flex-shrink: 0;
+    }
+
+    .quiz-icon-action.delete-btn {
+      background: var(--coral-soft);
+    }
+
+    /* ==========================================================================
+       Buttons Shared
+       ========================================================================== */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger-outline {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, var(--pink-vibrant) 100%);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+    }
+
+    .btn-danger-outline {
+      background: var(--coral-soft);
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active,
+    .btn-danger-outline:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       Quiz Solver View
+       ========================================================================== */
+    .solver-progress-card {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-step {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .score-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--yellow-bright);
+      border: 1.5px solid var(--border-dark);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--blush);
+      border: 1.5px solid var(--border-dark);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--yellow-warm) 0%, var(--pink-deep) 60%, var(--mint) 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* CFA Level II Vignette Card */
+    .vignette-card {
+      background: #FFF7D6;
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .vignette-toggle-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, #FFD6E0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      border-bottom: 2px solid var(--border-dark);
+    }
+
+    .vignette-toggle-btn[aria-expanded="false"] {
+      border-bottom: none;
+    }
+
+    .vignette-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .vignette-chevron-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .vignette-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    .vignette-toggle-btn[aria-expanded="false"] .vignette-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .vignette-body {
+      padding: 12px 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .vignette-body.collapsed {
+      display: none;
+    }
+
+    .vignette-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: pre-line;
+    }
+
+    /* Question Card */
+    .question-card {
+      position: relative;
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topic-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFD6E0;
+      border: 1.5px solid var(--border-dark);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      max-width: 75%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-number-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--yellow-bright);
+      border: 1.5px solid var(--border-dark);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink-primary);
+    }
+
+    .hint-controls {
+      display: flex;
+      align-items: center;
+    }
+
+    .hint-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--yellow-bright);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease;
+    }
+
+    .hint-btn:active {
+      transform: translateY(2px);
+    }
+
+    .hint-box {
+      background: #FFF9DB;
+      border: 2px dashed var(--border-dark);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .hint-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .hint-box-text {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    /* Options Stack */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      color: var(--ink-primary);
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-card:not(:disabled):hover {
+      background: #FFF5D6;
+    }
+
+    .option-card:not(:disabled):active {
+      transform: translateY(2px);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 2px solid var(--border-dark);
+      background: var(--yellow-bright);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-text {
+      flex: 1;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .option-status-badge {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border-dark);
+      margin-top: 2px;
+    }
+
+    .option-card.is-correct {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      box-shadow: 0 3px 0 var(--mint);
+      animation: correctPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .option-card.is-correct .option-letter {
+      background: var(--mint);
+    }
+
+    .option-card.is-correct .option-status-badge {
+      display: inline-flex;
+      background: var(--mint);
+    }
+
+    .option-card.is-wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      box-shadow: 0 3px 0 var(--coral);
+      animation: wrongShake 0.38s ease-in-out;
+    }
+
+    .option-card.is-wrong .option-letter {
+      background: var(--coral);
+    }
+
+    .option-card.is-wrong .option-status-badge {
+      display: inline-flex;
+      background: var(--coral);
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(0.97); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Sparkle Pulse on Correct */
+    .sparkle-burst {
+      position: relative;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-dark);
+      animation: sparkleFly 0.7s ease-out forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.25);
+      }
+    }
+
+    /* Explanation Card */
+    .explanation-box {
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      padding: 13px 14px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    .explanation-box.correct {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+    }
+
+    .explanation-box.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+    }
+
+    .explanation-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .explanation-status-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      color: var(--ink-primary);
+    }
+
+    .explanation-status-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .explanation-text {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink-primary);
+    }
+
+    .solver-footer {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      padding-bottom: 6px;
+    }
+
+    .solver-nav-btn {
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       Results & Review View
+       ========================================================================== */
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-dark);
+      animation: confettiFall 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(620px) rotate(540deg);
+      }
+    }
+
+    .results-hero-card {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, #FFB5C2 55%, var(--mint-soft) 100%);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-xl);
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-tactile);
+    }
+
+    .results-trophy {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      border-radius: 20px;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+    }
+
+    .results-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .results-score-big {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .results-percentage {
+      margin: 4px 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .results-quiz-name {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+    }
+
+    .results-message {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .results-actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .review-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-dark);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .review-status-pill.correct {
+      background: var(--mint-soft);
+    }
+
+    .review-status-pill.wrong {
+      background: var(--coral-soft);
+    }
+
+    .review-q-text {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .review-answer-line {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .review-explanation {
+      margin: 8px 0 0;
+      padding-top: 8px;
+      border-top: 1.5px dashed var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    /* ==========================================================================
+       History & Schema Guide Views
+       ========================================================================== */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .history-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .history-meta {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .history-score-pill {
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-dark);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .history-score-pill.good {
+      background: var(--mint-soft);
+    }
+
+    .history-score-pill.mid {
+      background: var(--yellow-bright);
+    }
+
+    .history-score-pill.low {
+      background: var(--coral-soft);
+    }
+
+    .empty-state-card {
+      background: var(--white);
+      border: 2px dashed var(--border-dark);
+      border-radius: var(--radius-xl);
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .empty-state-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .schema-card {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .schema-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .code-preview {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: #FFF9DB;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre;
+    }
+
+    /* ==========================================================================
+       Bottom Tab Navigation
+       ========================================================================== */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: var(--cream);
+      border-top: 2px solid var(--border-dark);
+    }
+
+    .nav-tab {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, #FFD6E0 100%);
+      border-color: var(--border-dark);
+      color: var(--ink-primary);
+      box-shadow: 0 2px 0 rgba(17, 24, 39, 0.15);
+    }
+
+    /* ==========================================================================
+       Modals & Toast
+       ========================================================================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+      animation: fadeBackdrop 0.18s ease-out;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 88%;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-shell);
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--white);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .modal-error {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--coral);
+      background: var(--coral-soft);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Audio Settings Sheet Controls */
+    .audio-setting-row {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .setting-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .toggle-switch {
+      width: 56px;
+      min-height: 48px;
+      padding: 8px 4px;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::before {
+      content: "";
+      position: absolute;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--border-dark);
+      background: #E5E7EB;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-switch.active::before {
+      background: var(--mint);
+    }
+
+    .toggle-knob {
+      position: relative;
+      z-index: 1;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px solid var(--border-dark);
+      transform: translateX(-11px);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch.active .toggle-knob {
+      transform: translateX(11px);
+    }
+
+    .audio-volume-group,
+    .audio-mood-group {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .volume-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .volume-value {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .volume-slider {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--pink-deep);
+      cursor: pointer;
+    }
+
+    .mood-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mood-pill {
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--border-dark);
+      background: var(--cream);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .mood-pill.active {
+      background: var(--yellow-bright);
+      box-shadow: var(--shadow-tactile);
+    }
+
+    .toast {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 76px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-dark);
+      background: var(--yellow-bright);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: var(--shadow-shell);
+      z-index: 60;
+      animation: popIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <div class="phone-shell" id="appShell">
+      <!-- Top App Bar -->
+      <header class="app-header" id="appHeader">
+        <div class="header-left">
+          <button
+            type="button"
+            class="icon-btn header-back-btn hidden"
+            id="btnBackToHome"
+            aria-label="Back to Quiz Library"
+            title="Back to Quiz Library"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div class="brand-lockup" id="brandLockup">
+            <div class="brand-badge" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1 class="app-title" id="headerTitle">CFA Quiz Solver</h1>
+              <p class="app-subtitle" id="headerSubtitle">Daily Study &amp; Item-Set Drills</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-audio-controls">
+          <button
+            type="button"
+            class="audio-pill-btn"
+            id="btnToggleMusic"
+            aria-pressed="false"
+            aria-label="Toggle Study Background Music"
+            title="Background Music"
+          >
+            <svg class="icon-music" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            <span class="audio-pill-label" id="musicBtnLabel">Music</span>
+            <span class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="audio-pill-btn"
+            id="btnToggleSfx"
+            aria-pressed="true"
+            aria-label="Toggle Sound Effects"
+            title="Sound Effects"
+          >
+            <svg class="icon-sfx-on" id="iconSfxOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg class="icon-sfx-off hidden" id="iconSfxOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+            <span class="audio-pill-label" id="sfxBtnLabel">SFX</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="app-main" id="appMain">
+        <!-- VIEW 1: LIBRARY / HOME -->
+        <section class="view active" id="viewLibrary" aria-label="Quiz Library">
+          <div class="hero-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-tag">CFA Prep Ready</span>
+                <h2 class="hero-heading">Master Every Item Set</h2>
+              </div>
+              <button
+                type="button"
+                class="hero-audio-settings-btn"
+                id="btnOpenAudioSheet"
+                aria-label="Audio Settings"
+                title="Audio Settings"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <span class="stat-value" id="statSavedCount">0</span>
+                <span class="stat-label">Saved Sets</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-value" id="statCompletedCount">0</span>
+                <span class="stat-label">Completed</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-value" id="statAvgScore">--</span>
+                <span class="stat-label">Avg Score</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Import Actions -->
+          <div class="import-actions-row">
+            <label class="action-card-btn action-upload" for="jsonFileInput">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Upload JSON</span>
+              <input type="file" id="jsonFileInput" accept=".json,application/json" class="sr-only">
+            </label>
+
+            <button type="button" class="action-card-btn action-paste" id="btnOpenPasteModal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+              <span>Paste JSON</span>
+            </button>
+          </div>
+
+          <!-- One-Tap Offline HTML Download -->
+          <button type="button" class="action-download-app" id="btnDownloadAppHtml">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download Full App (index.html)</span>
+          </button>
+
+          <!-- Saved Quiz Sets Section -->
+          <div class="section-header">
+            <h3 class="section-title">Saved Quiz Sets</h3>
+            <button type="button" class="text-link-btn" id="btnRestoreSamples">Restore Samples</button>
+          </div>
+
+          <div class="quiz-list" id="quizList"></div>
+        </section>
+
+        <!-- VIEW 2: QUIZ SOLVER -->
+        <section class="view" id="viewSolver" aria-label="Quiz Solver">
+          <div class="solver-progress-card">
+            <div class="progress-meta">
+              <span class="progress-step" id="solverProgressText">Question 1 of 4</span>
+              <span class="score-badge" id="solverScoreBadge">Score: 0 / 0</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="solverProgressTrack">
+              <div class="progress-fill" id="solverProgressFill" style="width: 25%;"></div>
+            </div>
+          </div>
+
+          <!-- Optional CFA Vignette Drawer Card -->
+          <div class="vignette-card hidden" id="vignetteCard">
+            <button
+              type="button"
+              class="vignette-toggle-btn"
+              id="btnToggleVignette"
+              aria-expanded="true"
+            >
+              <span class="vignette-title-group">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Case Vignette</span>
+              </span>
+              <span class="vignette-chevron-wrap">
+                <span class="vignette-toggle-hint" id="vignetteToggleHint">Hide</span>
+                <svg class="vignette-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </span>
+            </button>
+            <div class="vignette-body" id="vignetteBody">
+              <p class="vignette-text" id="vignetteText"></p>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <article class="question-card" id="questionCard">
+            <div class="question-meta-row">
+              <span class="topic-chip" id="solverTopicChip">Ethics</span>
+              <span class="q-number-pill" id="solverQNumber">Q1</span>
+            </div>
+
+            <h2 class="question-text" id="questionText">Loading question...</h2>
+
+            <div class="hint-controls">
+              <button type="button" class="hint-btn" id="btnShowHint">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                </svg>
+                <span id="hintBtnLabel">Show Hint</span>
+              </button>
+            </div>
+
+            <div class="hint-box hidden" id="hintBox" role="note">
+              <div class="hint-box-title">Study Hint</div>
+              <p class="hint-box-text" id="hintText"></p>
+            </div>
+
+            <div class="options-stack" id="optionsContainer" role="radiogroup" aria-label="Answer Options"></div>
+
+            <div class="sparkle-burst hidden" id="sparkleBurst" aria-hidden="true"></div>
+
+            <div class="explanation-box hidden" id="explanationBox" aria-live="polite">
+              <div class="explanation-header" id="explanationHeader">
+                <span class="explanation-status-icon" id="explanationIcon" aria-hidden="true"></span>
+                <span class="explanation-status-title" id="explanationTitle">Correct!</span>
+              </div>
+              <p class="explanation-text" id="explanationText"></p>
+            </div>
+          </article>
+
+          <div class="solver-footer" id="solverFooter">
+            <button type="button" class="btn-secondary solver-nav-btn" id="btnPrevQuestion">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+              <span>Previous</span>
+            </button>
+            <button type="button" class="btn-primary solver-nav-btn" id="btnNextQuestion" disabled>
+              <span id="nextBtnLabel">Next Question</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- VIEW 3: RESULTS & REVIEW -->
+        <section class="view" id="viewResults" aria-label="Quiz Results">
+          <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+          <div class="results-hero-card" id="resultsHeroCard">
+            <div class="results-trophy" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+            </div>
+            <span class="results-badge" id="resultsTierBadge">Charterholder Pace</span>
+            <h2 class="results-score-big" id="resultsScoreBig">4 / 4</h2>
+            <p class="results-percentage" id="resultsPercentage">100% Accuracy</p>
+            <p class="results-quiz-name" id="resultsQuizTitle">Quiz Title</p>
+            <p class="results-message" id="resultsMessage">Outstanding mastery!</p>
+          </div>
+
+          <div class="results-actions-row">
+            <button type="button" class="btn-primary" id="btnRetryQuiz">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              <span>Retry Quiz</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btnResultsHome">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span>All Quizzes</span>
+            </button>
+          </div>
+
+          <div class="section-header">
+            <h3 class="section-title">Answer Breakdown</h3>
+          </div>
+          <div class="review-list" id="reviewList"></div>
+        </section>
+
+        <!-- VIEW 4: HISTORY -->
+        <section class="view" id="viewHistory" aria-label="Study History">
+          <div class="section-header history-top-bar">
+            <div>
+              <h2 class="section-title-lg">Quiz History</h2>
+              <p class="section-sub">Saved locally for offline review</p>
+            </div>
+            <button type="button" class="btn-danger-outline" id="btnClearHistory">Clear All</button>
+          </div>
+
+          <div class="history-list" id="historyList"></div>
+        </section>
+
+        <!-- VIEW 5: JSON GUIDE & SCHEMA -->
+        <section class="view" id="viewSchema" aria-label="JSON Format Guide">
+          <div class="schema-card">
+            <div class="schema-header">
+              <h2 class="section-title-lg">JSON Quiz Format</h2>
+              <p class="section-sub">Supports 4-question standalone MCQs and CFA Level II Vignette item sets.</p>
+            </div>
+
+            <div class="schema-actions">
+              <button type="button" class="btn-primary" id="btnCopySchema">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy Sample JSON</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btnDownloadSampleJson">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download Sample</span>
+              </button>
+            </div>
+
+            <button type="button" class="action-download-app" id="btnDownloadAppHtmlGuide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download Single-File index.html</span>
+            </button>
+
+            <pre class="code-preview" id="schemaCodePreview"></pre>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-tab="library" id="tabLibrary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Quizzes</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="history" id="tabHistory">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span>History</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="schema" id="tabSchema">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span>JSON Guide</span>
+        </button>
+      </nav>
+
+      <!-- Modal: Paste JSON -->
+      <div class="modal-backdrop hidden" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h3 class="modal-title" id="pasteModalTitle">Paste CFA Quiz JSON</h3>
+            <button type="button" class="icon-btn modal-close-btn" id="btnClosePasteModal" aria-label="Close Paste JSON modal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <p class="modal-desc">Paste valid CFA quiz JSON below. It will be saved to your offline library.</p>
+          <textarea
+            id="pasteJsonTextarea"
+            class="json-textarea"
+            rows="9"
+            placeholder='{ "quizTitle": "...", "topic": "...", "questions": [ ... ] }'
+            spellcheck="false"
+          ></textarea>
+          <div class="modal-error hidden" id="pasteJsonError" role="alert"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="btnFillSamplePaste">Insert Sample</button>
+            <button type="button" class="btn-primary" id="btnSavePastedJson">Save &amp; Import</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Audio Settings Sheet -->
+      <div class="modal-backdrop hidden" id="audioModal" role="dialog" aria-modal="true" aria-labelledby="audioModalTitle">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h3 class="modal-title" id="audioModalTitle">Study Audio Studio</h3>
+            <button type="button" class="icon-btn modal-close-btn" id="btnCloseAudioModal" aria-label="Close Audio Settings">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <p class="modal-desc">100% Web Audio API synthesized sound effects and ambient focus music — works completely offline.</p>
+
+          <div class="audio-setting-row">
+            <div>
+              <div class="setting-label">Background Study Music</div>
+              <div class="setting-sub">Soft harmonic lo-fi chimes loop</div>
+            </div>
+            <button type="button" class="toggle-switch" id="switchMusic" role="switch" aria-checked="false" aria-label="Toggle Background Study Music">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <div class="audio-setting-row">
+            <div>
+              <div class="setting-label">Interactive Sound Effects</div>
+              <div class="setting-sub">Taps, hints, correct &amp; wrong cues</div>
+            </div>
+            <button type="button" class="toggle-switch active" id="switchSfx" role="switch" aria-checked="true" aria-label="Toggle Interactive Sound Effects">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <div class="audio-volume-group">
+            <div class="volume-label-row">
+              <label for="volumeSlider" class="setting-label">Master Volume</label>
+              <span class="volume-value" id="volumeValueLabel">70%</span>
+            </div>
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="70">
+          </div>
+
+          <div class="audio-mood-group">
+            <div class="setting-label">Music Mood</div>
+            <div class="mood-pills">
+              <button type="button" class="mood-pill active" data-mood="calm" id="moodCalm">Calm Chimes</button>
+              <button type="button" class="mood-pill" data-mood="focus" id="moodFocus">Focus Pulse</button>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="btnTestCorrectSfx">Test Correct Chime</button>
+            <button type="button" class="btn-primary" id="btnDoneAudioModal">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div class="toast hidden" id="appToast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. Web Audio API Synthesizer Engine (Zero External Assets)
+       ========================================================================== */
+    (() => {
+      'use strict';
+
+      // Capture pristine initial single-file HTML before any DOM mutations
+      const CLEAN_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      const AUDIO_PREFS_KEY = 'cfa_quiz_solver_audio_prefs_v1';
+      const QUIZ_LIBRARY_KEY = 'cfa_quiz_solver_library_v1';
+      const QUIZ_HISTORY_KEY = 'cfa_quiz_solver_history_v1';
+
+      const DEFAULT_AUDIO_PREFS = {
+        bgmEnabled: false,
+        sfxEnabled: true,
+        volume: 0.7,
+        mood: 'calm'
+      };
+
+      class CFAAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.bgmGain = null;
+          this.sfxGain = null;
+          this.bgmFilter = null;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+          this.isBgmRunning = false;
+          this.prefs = this.loadPrefs();
+        }
+
+        loadPrefs() {
+          try {
+            const raw = localStorage.getItem(AUDIO_PREFS_KEY);
+            if (!raw) return { ...DEFAULT_AUDIO_PREFS };
+            const parsed = JSON.parse(raw);
+            return {
+              bgmEnabled: Boolean(parsed.bgmEnabled),
+              sfxEnabled: parsed.sfxEnabled !== undefined ? Boolean(parsed.sfxEnabled) : true,
+              volume: typeof parsed.volume === 'number' ? Math.min(1, Math.max(0, parsed.volume)) : 0.7,
+              mood: parsed.mood === 'focus' ? 'focus' : 'calm'
+            };
+          } catch {
+            return { ...DEFAULT_AUDIO_PREFS };
+          }
+        }
+
+        savePrefs() {
+          try {
+            localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify(this.prefs));
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        ensureContext() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.prefs.volume;
+            this.masterGain.connect(this.ctx.destination);
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.value = 0.85;
+            this.sfxGain.connect(this.masterGain);
+
+            this.bgmFilter = this.ctx.createBiquadFilter();
+            this.bgmFilter.type = 'lowpass';
+            this.bgmFilter.frequency.value = 1400;
+            this.bgmFilter.Q.value = 0.7;
+
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.value = 0.22;
+            this.bgmFilter.connect(this.bgmGain);
+            this.bgmGain.connect(this.masterGain);
+          }
+
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+
+          return this.ctx;
+        }
+
+        unlockAndSync() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (this.prefs.bgmEnabled && !this.isBgmRunning) {
+            this.startBgm();
+          }
+        }
+
+        setVolume(val) {
+          this.prefs.volume = Math.min(1, Math.max(0, Number(val)));
+          this.savePrefs();
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(this.prefs.volume, this.ctx.currentTime, 0.03);
+          }
+        }
+
+        setMood(mood) {
+          this.prefs.mood = mood === 'focus' ? 'focus' : 'calm';
+          this.savePrefs();
+          this.bgmStep = 0;
+        }
+
+        toggleSfx(forceVal) {
+          this.prefs.sfxEnabled = typeof forceVal === 'boolean' ? forceVal : !this.prefs.sfxEnabled;
+          this.savePrefs();
+          if (this.prefs.sfxEnabled) {
+            this.playClick();
+          }
+          return this.prefs.sfxEnabled;
+        }
+
+        toggleBgm(forceVal) {
+          const next = typeof forceVal === 'boolean' ? forceVal : !this.prefs.bgmEnabled;
+          this.prefs.bgmEnabled = next;
+          this.savePrefs();
+          if (next) {
+            this.startBgm();
+          } else {
+            this.stopBgm();
+          }
+          return this.prefs.bgmEnabled;
+        }
+
+        playTone({ freq, endFreq = null, type = 'sine', duration = 0.12, gain = 0.2, delay = 0, target = null }) {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.sfxGain) return;
+
+          const start = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + duration);
+          }
+
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.exponentialRampToValueAtTime(gain, start + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+          osc.connect(env);
+          env.connect(target || this.sfxGain);
+
+          osc.start(start);
+          osc.stop(start + duration + 0.02);
+        }
+
+        playClick() {
+          if (!this.prefs.sfxEnabled) return;
+          this.playTone({ freq: 520, endFreq: 680, type: 'sine', duration: 0.065, gain: 0.13 });
+        }
+
+        playHint() {
+          if (!this.prefs.sfxEnabled) return;
+          this.playTone({ freq: 659.25, type: 'triangle', duration: 0.18, gain: 0.16, delay: 0 });
+          this.playTone({ freq: 987.77, type: 'sine', duration: 0.28, gain: 0.14, delay: 0.07 });
+        }
+
+        playCorrect() {
+          if (!this.prefs.sfxEnabled) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            this.playTone({
+              freq,
+              type: idx === notes.length - 1 ? 'sine' : 'triangle',
+              duration: idx === notes.length - 1 ? 0.34 : 0.15,
+              gain: 0.18,
+              delay: idx * 0.065
+            });
+          });
+        }
+
+        playWrong() {
+          if (!this.prefs.sfxEnabled) return;
+          this.playTone({ freq: 246.94, endFreq: 207.65, type: 'triangle', duration: 0.16, gain: 0.2, delay: 0 });
+          this.playTone({ freq: 196.0, endFreq: 164.81, type: 'triangle', duration: 0.24, gain: 0.18, delay: 0.12 });
+        }
+
+        playComplete(isHighScore = true) {
+          if (!this.prefs.sfxEnabled) return;
+          if (isHighScore) {
+            const fanfare = [
+              { f: 523.25, d: 0.14, t: 0 },
+              { f: 659.25, d: 0.14, t: 0.09 },
+              { f: 783.99, d: 0.14, t: 0.18 },
+              { f: 1046.5, d: 0.42, t: 0.27 },
+              { f: 783.99, d: 0.14, t: 0.44 },
+              { f: 1046.5, d: 0.52, t: 0.55 }
+            ];
+            fanfare.forEach((n) => {
+              this.playTone({ freq: n.f, type: 'triangle', duration: n.d, gain: 0.2, delay: n.t });
+            });
+          } else {
+            const steady = [
+              { f: 440, d: 0.18, t: 0 },
+              { f: 523.25, d: 0.18, t: 0.13 },
+              { f: 659.25, d: 0.36, t: 0.26 }
+            ];
+            steady.forEach((n) => {
+              this.playTone({ freq: n.f, type: 'sine', duration: n.d, gain: 0.17, delay: n.t });
+            });
+          }
+        }
+
+        startBgm() {
+          const ctx = this.ensureContext();
+          if (!ctx || this.isBgmRunning) return;
+          this.isBgmRunning = true;
+          if (this.bgmGain) {
+            this.bgmGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.25);
+          }
+
+          const tick = () => {
+            if (!this.isBgmRunning || !this.prefs.bgmEnabled) return;
+            this.scheduleBgmStep();
+            const intervalMs = this.prefs.mood === 'focus' ? 420 : 580;
+            this.bgmTimer = window.setTimeout(tick, intervalMs);
+          };
+          tick();
+        }
+
+        stopBgm() {
+          this.isBgmRunning = false;
+          if (this.bgmTimer) {
+            window.clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+          if (this.bgmGain && this.ctx) {
+            this.bgmGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.15);
+          }
+        }
+
+        scheduleBgmStep() {
+          const ctx = this.ctx;
+          if (!ctx || !this.bgmFilter) return;
+          const step = this.bgmStep++;
+
+          if (this.prefs.mood === 'calm') {
+            const chords = [
+              [174.61, 220.0, 261.63, 329.63],
+              [196.0, 246.94, 293.66, 329.63],
+              [164.81, 196.0, 246.94, 293.66],
+              [220.0, 261.63, 329.63, 392.0]
+            ];
+            const melody = [523.25, 659.25, 587.33, 440.0, 523.25, 659.25, 783.99, 659.25];
+            const chordIdx = Math.floor(step / 4) % chords.length;
+
+            if (step % 4 === 0) {
+              chords[chordIdx].forEach((freq) => {
+                this.playBgmNote(freq, 'sine', 1.9, 0.08);
+              });
+            }
+            if (step % 2 === 0) {
+              const mFreq = melody[(step / 2) % melody.length];
+              this.playBgmNote(mFreq, 'triangle', 0.55, 0.09);
+            }
+          } else {
+            const bass = [130.81, 146.83, 164.81, 146.83];
+            const arp = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0];
+            if (step % 4 === 0) {
+              const bFreq = bass[Math.floor(step / 4) % bass.length];
+              this.playBgmNote(bFreq, 'sine', 1.2, 0.14);
+            }
+            const aFreq = arp[step % arp.length];
+            this.playBgmNote(aFreq, 'triangle', 0.32, 0.08);
+          }
+        }
+
+        playBgmNote(freq, type, duration, peakGain) {
+          if (!this.ctx || !this.bgmFilter) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.exponentialRampToValueAtTime(peakGain, now + 0.04);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(env);
+          env.connect(this.bgmFilter);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        }
+      }
+
+      const cfaAudio = new CFAAudioEngine();
+
+      /* ==========================================================================
+         2. Built-In Sample CFA Quizzes (4-Question Standalone & Level II Vignette)
+         ========================================================================== */
+      const SAMPLE_QUIZZES = [
+        {
+          id: 'sample_cfa_ethics_equity_1',
+          isSample: true,
+          quizTitle: 'CFA Ethics & Equity Valuation — Set 1',
+          topic: 'Ethics & Quantitative Methods',
+          vignette: '',
+          questions: [
+            {
+              id: 1,
+              question: 'Under the CFA Institute Standards of Professional Conduct, which action is most likely a violation of Standard II(A) Material Nonpublic Information?',
+              options: [
+                'A. Combining public industry data with nonmaterial nonpublic insights to reach a conclusion.',
+                'B. Trading on an unannounced acquisition tip received from an investment banker.',
+                'C. Publishing a research report based solely on audited annual filings.'
+              ],
+              correctIndex: 1,
+              hint: 'Think about the Mosaic Theory vs. trading directly on material nonpublic M&A information.',
+              explanation: 'Acting on an unannounced acquisition tip from an insider is a direct violation of Standard II(A). The Mosaic Theory permits combining public information with nonmaterial nonpublic data.'
+            },
+            {
+              id: 2,
+              question: 'A portfolio earned returns of +12%, -4%, and +10% over three consecutive years. Which return measure is most appropriate to evaluate the compounded annual growth rate of a single lump-sum investment?',
+              options: [
+                'A. Arithmetic mean return of 6.00%.',
+                'B. Harmonic mean return of 5.42%.',
+                'C. Geometric mean return of 5.74%.'
+              ],
+              correctIndex: 2,
+              hint: 'Compounding across multiple periods depends on multiplying (1 + r) terms rather than adding returns.',
+              explanation: 'The geometric mean [(1.12 × 0.96 × 1.10)^(1/3) − 1 ≈ 5.74%] accurately reflects multi-period compounding on an initial investment.'
+            },
+            {
+              id: 3,
+              question: 'A stock currently pays an annual dividend of $2.00 per share. Dividends are expected to grow at 5% indefinitely, and the required return on equity is 10%. Using the Gordon Growth Model, what is the intrinsic value per share?',
+              options: [
+                'A. $40.00',
+                'B. $42.00',
+                'C. $21.00'
+              ],
+              correctIndex: 1,
+              hint: 'Remember to use next year’s expected dividend D1 = D0 × (1 + g) in the numerator.',
+              explanation: 'V0 = D1 / (r − g) = ($2.00 × 1.05) / (0.10 − 0.05) = $2.10 / 0.05 = $42.00 per share.'
+            },
+            {
+              id: 4,
+              question: 'Under CFA Institute Standard III(B) Fair Dealing, when an analyst upgrades a stock from "Hold" to "Buy," how should the firm disseminate the recommendation?',
+              options: [
+                'A. Distribute first to discretionary institutional clients, then retail clients 24 hours later.',
+                'B. Disseminate fairly and simultaneously to all clients for whom the investment is suitable.',
+                'C. Notify the firm’s proprietary trading desk ahead of client distribution.'
+              ],
+              correctIndex: 1,
+              hint: 'Fair dealing means no selective front-running or preferential delay across suitable clients.',
+              explanation: 'Standard III(B) requires fair, objective, and simultaneous dissemination of investment recommendations to all clients, without favoring proprietary accounts or select clients.'
+            }
+          ]
+        },
+        {
+          id: 'sample_cfa_l2_vignette_meridian',
+          isSample: true,
+          quizTitle: 'CFA Level II Vignette — Meridian Tech Case',
+          topic: 'Equity Valuation (Item Set)',
+          vignette: 'Maya Patel, CFA, is valuing Meridian Tech Corp. for a buy-side equity fund. Meridian operates in a maturing cloud-infrastructure segment and expects steady growth.\n\nKey Financial Data (Fiscal Year End):\n• Current Free Cash Flow to Equity (FCFE0): $4.00 per share\n• Long-term sustainable growth rate (g): 4.0%\n• Cost of equity (r): 9.0%\n• Weighted Average Cost of Capital (WACC): 7.8%\n• Net Income: $180 million; Equity Book Value: $1,200 million\n• Target Debt-to-Total Capital ratio: 30%\n\nMeridian recently announced a $50 million share repurchase funded with excess cash that had been earning 2.5% after tax.',
+          questions: [
+            {
+              id: 1,
+              question: 'Based on the constant-growth FCFE model, what is Maya’s estimated intrinsic value per share for Meridian Tech?',
+              options: [
+                'A. $80.00',
+                'B. $83.20',
+                'C. $109.47'
+              ],
+              correctIndex: 1,
+              hint: 'Use FCFE1 = FCFE0 × (1 + g) and discount at the cost of equity (r), not WACC.',
+              explanation: 'FCFE is a cash flow to equity holders, so it must be discounted at r = 9.0%. V0 = ($4.00 × 1.04) / (0.09 − 0.04) = $4.16 / 0.05 = $83.20.'
+            },
+            {
+              id: 2,
+              question: 'What is Meridian Tech’s Return on Equity (ROE) based on ending book value, and what does it imply relative to the cost of equity?',
+              options: [
+                'A. ROE is 15.0%, creating positive residual income above the 9.0% cost of equity.',
+                'B. ROE is 12.0%, creating positive residual income above WACC.',
+                'C. ROE is 6.7%, destroying shareholder value relative to the 9.0% cost of equity.'
+              ],
+              correctIndex: 0,
+              hint: 'Divide Net Income ($180M) by Equity Book Value ($1,200M) and compare against r = 9.0%.',
+              explanation: 'ROE = $180M / $1,200M = 15.0%. Because ROE (15.0%) exceeds the cost of equity (9.0%), Meridian generates positive residual income.'
+            },
+            {
+              id: 3,
+              question: 'If Meridian Tech uses excess cash earning 2.5% after tax to repurchase shares when its earnings yield (E/P) is 6.0%, what is the immediate effect on Earnings Per Share (EPS)?',
+              options: [
+                'A. EPS decreases because cash balances fall.',
+                'B. EPS remains unchanged regardless of earnings yield.',
+                'C. EPS increases because the earnings yield (6.0%) exceeds the after-tax yield on cash (2.5%).'
+              ],
+              correctIndex: 2,
+              hint: 'Compare the foregone after-tax return on cash (2.5%) with the earnings yield on repurchased shares (6.0%).',
+              explanation: 'A buyback funded with cash is accretive to EPS whenever the stock’s earnings yield (E/P = 6.0%) is greater than the after-tax return lost on cash (2.5%).'
+            },
+            {
+              id: 4,
+              question: 'Why did Maya choose the FCFE model rather than the Dividend Discount Model (DDM) for Meridian Tech?',
+              options: [
+                'A. FCFE avoids estimating capital expenditures and working capital.',
+                'B. FCFE measures cash flow available to equity holders regardless of dividend payout policy.',
+                'C. FCFE uses WACC in the denominator, eliminating beta estimation.'
+              ],
+              correctIndex: 1,
+              hint: 'Consider how companies return cash through buybacks or retain earnings instead of paying dividends.',
+              explanation: 'FCFE represents the cash flow capacity available to equity holders after reinvestment and debt service, making it robust when firms use buybacks or hold irregular dividend policies.'
+            }
+          ]
+        }
+      ];
+
+      /* ==========================================================================
+         3. State & Storage Helpers
+         ========================================================================== */
+      const state = {
+        quizzes: [],
+        history: [],
+        activeTab: 'library', // 'library' | 'history' | 'schema'
+        currentView: 'library', // 'library' | 'solver' | 'results' | 'history' | 'schema'
+        activeQuiz: null,
+        questionIndex: 0,
+        answers: [], // array of { selectedIndex, isCorrect, hintUsed }
+        vignetteExpanded: true,
+        quizStartTime: null
+      };
+
+      const el = {
+        headerTitle: document.getElementById('headerTitle'),
+        headerSubtitle: document.getElementById('headerSubtitle'),
+        btnBackToHome: document.getElementById('btnBackToHome'),
+        btnToggleMusic: document.getElementById('btnToggleMusic'),
+        btnToggleSfx: document.getElementById('btnToggleSfx'),
+        iconSfxOn: document.getElementById('iconSfxOn'),
+        iconSfxOff: document.getElementById('iconSfxOff'),
+        musicBtnLabel: document.getElementById('musicBtnLabel'),
+        sfxBtnLabel: document.getElementById('sfxBtnLabel'),
+        bottomNav: document.getElementById('bottomNav'),
+
+        views: {
+          library: document.getElementById('viewLibrary'),
+          solver: document.getElementById('viewSolver'),
+          results: document.getElementById('viewResults'),
+          history: document.getElementById('viewHistory'),
+          schema: document.getElementById('viewSchema')
+        },
+
+        // Library
+        statSavedCount: document.getElementById('statSavedCount'),
+        statCompletedCount: document.getElementById('statCompletedCount'),
+        statAvgScore: document.getElementById('statAvgScore'),
+        jsonFileInput: document.getElementById('jsonFileInput'),
+        btnOpenPasteModal: document.getElementById('btnOpenPasteModal'),
+        btnDownloadAppHtml: document.getElementById('btnDownloadAppHtml'),
+        btnDownloadAppHtmlGuide: document.getElementById('btnDownloadAppHtmlGuide'),
+        btnRestoreSamples: document.getElementById('btnRestoreSamples'),
+        quizList: document.getElementById('quizList'),
+
+        // Solver
+        solverProgressText: document.getElementById('solverProgressText'),
+        solverScoreBadge: document.getElementById('solverScoreBadge'),
+        solverProgressTrack: document.getElementById('solverProgressTrack'),
+        solverProgressFill: document.getElementById('solverProgressFill'),
+        vignetteCard: document.getElementById('vignetteCard'),
+        btnToggleVignette: document.getElementById('btnToggleVignette'),
+        vignetteToggleHint: document.getElementById('vignetteToggleHint'),
+        vignetteBody: document.getElementById('vignetteBody'),
+        vignetteText: document.getElementById('vignetteText'),
+        solverTopicChip: document.getElementById('solverTopicChip'),
+        solverQNumber: document.getElementById('solverQNumber'),
+        questionText: document.getElementById('questionText'),
+        btnShowHint: document.getElementById('btnShowHint'),
+        hintBtnLabel: document.getElementById('hintBtnLabel'),
+        hintBox: document.getElementById('hintBox'),
+        hintText: document.getElementById('hintText'),
+        optionsContainer: document.getElementById('optionsContainer'),
+        sparkleBurst: document.getElementById('sparkleBurst'),
+        explanationBox: document.getElementById('explanationBox'),
+        explanationIcon: document.getElementById('explanationIcon'),
+        explanationTitle: document.getElementById('explanationTitle'),
+        explanationText: document.getElementById('explanationText'),
+        btnPrevQuestion: document.getElementById('btnPrevQuestion'),
+        btnNextQuestion: document.getElementById('btnNextQuestion'),
+        nextBtnLabel: document.getElementById('nextBtnLabel'),
+
+        // Results
+        confettiLayer: document.getElementById('confettiLayer'),
+        resultsTierBadge: document.getElementById('resultsTierBadge'),
+        resultsScoreBig: document.getElementById('resultsScoreBig'),
+        resultsPercentage: document.getElementById('resultsPercentage'),
+        resultsQuizTitle: document.getElementById('resultsQuizTitle'),
+        resultsMessage: document.getElementById('resultsMessage'),
+        btnRetryQuiz: document.getElementById('btnRetryQuiz'),
+        btnResultsHome: document.getElementById('btnResultsHome'),
+        reviewList: document.getElementById('reviewList'),
+
+        // History
+        btnClearHistory: document.getElementById('btnClearHistory'),
+        historyList: document.getElementById('historyList'),
+
+        // Schema Guide
+        btnCopySchema: document.getElementById('btnCopySchema'),
+        btnDownloadSampleJson: document.getElementById('btnDownloadSampleJson'),
+        schemaCodePreview: document.getElementById('schemaCodePreview'),
+
+        // Modals
+        pasteModal: document.getElementById('pasteModal'),
+        btnClosePasteModal: document.getElementById('btnClosePasteModal'),
+        pasteJsonTextarea: document.getElementById('pasteJsonTextarea'),
+        pasteJsonError: document.getElementById('pasteJsonError'),
+        btnFillSamplePaste: document.getElementById('btnFillSamplePaste'),
+        btnSavePastedJson: document.getElementById('btnSavePastedJson'),
+
+        audioModal: document.getElementById('audioModal'),
+        btnOpenAudioSheet: document.getElementById('btnOpenAudioSheet'),
+        btnCloseAudioModal: document.getElementById('btnCloseAudioModal'),
+        btnDoneAudioModal: document.getElementById('btnDoneAudioModal'),
+        switchMusic: document.getElementById('switchMusic'),
+        switchSfx: document.getElementById('switchSfx'),
+        volumeSlider: document.getElementById('volumeSlider'),
+        volumeValueLabel: document.getElementById('volumeValueLabel'),
+        moodCalm: document.getElementById('moodCalm'),
+        moodFocus: document.getElementById('moodFocus'),
+        btnTestCorrectSfx: document.getElementById('btnTestCorrectSfx'),
+
+        appToast: document.getElementById('appToast'),
+        appMain: document.getElementById('appMain')
+      };
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        el.appToast.textContent = message;
+        el.appToast.classList.remove('hidden');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          el.appToast.classList.add('hidden');
+        }, 2800);
+      }
+
+      function loadLibrary() {
+        try {
+          const raw = localStorage.getItem(QUIZ_LIBRARY_KEY);
+          if (!raw) {
+            const initial = structuredCloneSafe(SAMPLE_QUIZZES);
+            saveLibrary(initial);
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : structuredCloneSafe(SAMPLE_QUIZZES);
+        } catch {
+          return structuredCloneSafe(SAMPLE_QUIZZES);
+        }
+      }
+
+      function saveLibrary(quizzes) {
+        try {
+          localStorage.setItem(QUIZ_LIBRARY_KEY, JSON.stringify(quizzes));
+        } catch {
+          showToast('Storage full — could not save quiz locally.');
+        }
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(QUIZ_HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(history) {
+        try {
+          localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(history));
+        } catch {
+          // Safe ignore
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ==========================================================================
+         4. JSON Schema Validation & Normalization
+         ========================================================================== */
+      function normalizeQuizPayload(rawData) {
+        const items = Array.isArray(rawData) ? rawData : [rawData];
+        if (items.length === 0) {
+          throw new Error('JSON must contain at least one quiz object.');
+        }
+
+        const validatedQuizzes = items.map((quiz, qzIdx) => {
+          if (!quiz || typeof quiz !== 'object') {
+            throw new Error(`Item #${qzIdx + 1} is not a valid JSON object.`);
+          }
+          const title = typeof quiz.quizTitle === 'string' && quiz.quizTitle.trim()
+            ? quiz.quizTitle.trim()
+            : `Imported CFA Quiz ${new Date().toLocaleDateString()}`;
+
+          const topic = typeof quiz.topic === 'string' && quiz.topic.trim()
+            ? quiz.topic.trim()
+            : 'CFA Practice';
+
+          const vignette = typeof quiz.vignette === 'string' ? quiz.vignette.trim() : '';
+
+          if (!Array.isArray(quiz.questions) || quiz.questions.length === 0) {
+            throw new Error(`"${title}" must include a non-empty "questions" array.`);
+          }
+
+          const normalizedQuestions = quiz.questions.map((q, idx) => {
+            if (!q || typeof q !== 'object') {
+              throw new Error(`Question ${idx + 1} in "${title}" is invalid.`);
+            }
+            if (typeof q.question !== 'string' || !q.question.trim()) {
+              throw new Error(`Question ${idx + 1} is missing "question" text.`);
+            }
+            if (!Array.isArray(q.options) || q.options.length < 2) {
+              throw new Error(`Question ${idx + 1} must have at least 2 "options".`);
+            }
+            const cleanOptions = q.options.map((opt, optIdx) => {
+              if (typeof opt !== 'string' || !opt.trim()) {
+                throw new Error(`Question ${idx + 1}, Option ${optIdx + 1} must be a non-empty string.`);
+              }
+              return opt.trim();
+            });
+
+            const cIdx = Number(q.correctIndex);
+            if (!Number.isInteger(cIdx) || cIdx < 0 || cIdx >= cleanOptions.length) {
+              throw new Error(
+                `Question ${idx + 1} has invalid "correctIndex" (${q.correctIndex}). Expected 0 to ${cleanOptions.length - 1}.`
+              );
+            }
+
+            return {
+              id: q.id !== undefined ? q.id : idx + 1,
+              question: q.question.trim(),
+              options: cleanOptions,
+              correctIndex: cIdx,
+              hint: typeof q.hint === 'string' ? q.hint.trim() : '',
+              explanation: typeof q.explanation === 'string' && q.explanation.trim()
+                ? q.explanation.trim()
+                : 'Review the CFA curriculum standard or formula associated with this item.'
+            };
+          });
+
+          return {
+            id: `quiz_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            isSample: false,
+            quizTitle: title,
+            topic,
+            vignette,
+            questions: normalizedQuestions
+          };
+        });
+
+        return validatedQuizzes;
+      }
+
+      function importQuizFromText(jsonString) {
+        let parsed;
+        try {
+          parsed = JSON.parse(jsonString);
+        } catch (err) {
+          throw new Error(`Invalid JSON syntax: ${err.message}`);
+        }
+        const newQuizzes = normalizeQuizPayload(parsed);
+        state.quizzes = [...newQuizzes, ...state.quizzes];
+        saveLibrary(state.quizzes);
+        renderLibrary();
+        return newQuizzes;
+      }
+
+      /* ==========================================================================
+         5. Navigation & View Switching
+         ========================================================================== */
+      function switchView(viewName) {
+        state.currentView = viewName;
+        Object.keys(el.views).forEach((key) => {
+          el.views[key].classList.toggle('active', key === viewName);
+        });
+
+        const isQuizFlow = viewName === 'solver' || viewName === 'results';
+        document.getElementById('appHeader').classList.toggle('is-quiz-flow', isQuizFlow);
+        el.bottomNav.classList.toggle('hidden', isQuizFlow);
+        el.btnBackToHome.classList.toggle('hidden', !isQuizFlow);
+
+        if (isQuizFlow && state.activeQuiz) {
+          el.headerTitle.textContent = state.activeQuiz.quizTitle;
+          el.headerSubtitle.textContent = state.activeQuiz.topic;
+        } else {
+          el.headerTitle.textContent = 'CFA Quiz Solver';
+          el.headerSubtitle.textContent = 'Daily Study & Item-Set Drills';
+        }
+
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.tab === viewName);
+        });
+
+        el.appMain.scrollTop = 0;
+      }
+
+      /* ==========================================================================
+         6. Library Rendering
+         ========================================================================== */
+      function getBestScoreForQuiz(quizTitle) {
+        const matches = state.history.filter((h) => h.quizTitle === quizTitle);
+        if (matches.length === 0) return null;
+        return Math.max(...matches.map((m) => m.percentage));
+      }
+
+      function renderStats() {
+        el.statSavedCount.textContent = String(state.quizzes.length);
+        el.statCompletedCount.textContent = String(state.history.length);
+        if (state.history.length === 0) {
+          el.statAvgScore.textContent = '--';
+        } else {
+          const avg = Math.round(
+            state.history.reduce((sum, item) => sum + item.percentage, 0) / state.history.length
+          );
+          el.statAvgScore.textContent = `${avg}%`;
+        }
+      }
+
+      function renderLibrary() {
+        renderStats();
+
+        if (state.quizzes.length === 0) {
+          el.quizList.innerHTML = `
+            <div class="empty-state-card">
+              <p class="empty-state-title">No Saved Quiz Sets</p>
+              <p class="empty-state-sub">Upload a JSON file, paste JSON, or tap "Restore Samples" above.</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.quizList.innerHTML = state.quizzes
+          .map((quiz) => {
+            const best = getBestScoreForQuiz(quiz.quizTitle);
+            const hasVignette = Boolean(quiz.vignette && quiz.vignette.trim());
+            return `
+              <article class="quiz-card" data-quiz-id="${escapeHtml(quiz.id)}">
+                <div class="quiz-card-top">
+                  <div class="quiz-badges">
+                    <span class="badge-pill badge-topic">${escapeHtml(quiz.topic)}</span>
+                    <span class="badge-pill badge-count">${quiz.questions.length} Qs</span>
+                    ${hasVignette ? '<span class="badge-pill badge-vignette">Vignette</span>' : ''}
+                    ${best !== null ? `<span class="badge-pill badge-score">Best: ${best}%</span>` : ''}
+                  </div>
+                </div>
+                <h4 class="quiz-card-title">${escapeHtml(quiz.quizTitle)}</h4>
+                <div class="quiz-card-actions">
+                  <button type="button" class="quiz-start-btn" data-action="start" data-quiz-id="${escapeHtml(quiz.id)}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>Solve Quiz</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="quiz-icon-action"
+                    data-action="export"
+                    data-quiz-id="${escapeHtml(quiz.id)}"
+                    aria-label="Download quiz JSON"
+                    title="Download JSON"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="quiz-icon-action delete-btn"
+                    data-action="delete"
+                    data-quiz-id="${escapeHtml(quiz.id)}"
+                    aria-label="Delete quiz"
+                    title="Delete Quiz"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      /* ==========================================================================
+         7. Quiz Solver Logic
+         ========================================================================== */
+      function startQuiz(quizId) {
+        const quiz = state.quizzes.find((q) => q.id === quizId);
+        if (!quiz) return;
+
+        cfaAudio.unlockAndSync();
+        cfaAudio.playClick();
+
+        state.activeQuiz = quiz;
+        state.questionIndex = 0;
+        state.answers = quiz.questions.map(() => ({
+          selectedIndex: null,
+          isCorrect: null,
+          hintUsed: false
+        }));
+        state.vignetteExpanded = true;
+        state.quizStartTime = Date.now();
+
+        switchView('solver');
+        renderSolverQuestion();
+      }
+
+      function stripOptionPrefix(optionStr) {
+        return optionStr.replace(/^[A-Za-z][.)]\s+/, '').trim();
+      }
+
+      function spawnCorrectSparkles() {
+        const colors = ['#FFE066', '#FF85A1', '#2EC4B6', '#FFD166'];
+        el.sparkleBurst.innerHTML = '';
+        el.sparkleBurst.classList.remove('hidden');
+
+        for (let i = 0; i < 12; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'sparkle-dot';
+          const angle = (Math.PI * 2 * i) / 12;
+          const dist = 36 + Math.random() * 44;
+          dot.style.left = '50%';
+          dot.style.top = '-24px';
+          dot.style.background = colors[i % colors.length];
+          dot.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+          dot.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+          el.sparkleBurst.appendChild(dot);
+        }
+
+        window.setTimeout(() => {
+          el.sparkleBurst.classList.add('hidden');
+          el.sparkleBurst.innerHTML = '';
+        }, 720);
+      }
+
+      function renderSolverQuestion() {
+        const quiz = state.activeQuiz;
+        if (!quiz) return;
+
+        const total = quiz.questions.length;
+        const idx = state.questionIndex;
+        const q = quiz.questions[idx];
+        const ans = state.answers[idx];
+
+        const answeredCount = state.answers.filter((a) => a.selectedIndex !== null).length;
+        const correctCount = state.answers.filter((a) => a.isCorrect === true).length;
+
+        el.solverProgressText.textContent = `Question ${idx + 1} of ${total}`;
+        el.solverScoreBadge.textContent = `Score: ${correctCount} / ${answeredCount}`;
+        const pct = Math.round(((idx + 1) / total) * 100);
+        el.solverProgressFill.style.width = `${pct}%`;
+        el.solverProgressTrack.setAttribute('aria-valuenow', String(pct));
+
+        // Vignette panel
+        if (quiz.vignette && quiz.vignette.trim()) {
+          el.vignetteCard.classList.remove('hidden');
+          el.vignetteText.textContent = quiz.vignette;
+          el.btnToggleVignette.setAttribute('aria-expanded', String(state.vignetteExpanded));
+          el.vignetteToggleHint.textContent = state.vignetteExpanded ? 'Hide' : 'Read Case';
+          el.vignetteBody.classList.toggle('collapsed', !state.vignetteExpanded);
+        } else {
+          el.vignetteCard.classList.add('hidden');
+        }
+
+        el.solverTopicChip.textContent = quiz.topic;
+        el.solverQNumber.textContent = `Q${idx + 1}`;
+        el.questionText.textContent = q.question;
+
+        // Hint state
+        const hasHint = Boolean(q.hint && q.hint.trim());
+        el.btnShowHint.disabled = !hasHint;
+        if (!hasHint) {
+          el.hintBtnLabel.textContent = 'No Hint Available';
+          el.hintBox.classList.add('hidden');
+        } else if (ans.hintUsed) {
+          el.hintBtnLabel.textContent = 'Hide Hint';
+          el.hintText.textContent = q.hint;
+          el.hintBox.classList.remove('hidden');
+        } else {
+          el.hintBtnLabel.textContent = 'Show Hint';
+          el.hintBox.classList.add('hidden');
+        }
+
+        // Options
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const isAnswered = ans.selectedIndex !== null;
+
+        el.optionsContainer.innerHTML = q.options
+          .map((optText, optIdx) => {
+            const letter = letters[optIdx] || String(optIdx + 1);
+            const cleanText = stripOptionPrefix(optText);
+            let stateClass = '';
+            let badgeSvg = '';
+
+            if (isAnswered) {
+              if (optIdx === q.correctIndex) {
+                stateClass = 'is-correct';
+                badgeSvg = `
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                `;
+              } else if (optIdx === ans.selectedIndex) {
+                stateClass = 'is-wrong';
+                badgeSvg = `
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                `;
+              }
+            }
+
+            return `
+              <button
+                type="button"
+                class="option-card ${stateClass}"
+                data-option-index="${optIdx}"
+                ${isAnswered ? 'disabled' : ''}
+                role="radio"
+                aria-checked="${ans.selectedIndex === optIdx ? 'true' : 'false'}"
+              >
+                <span class="option-letter">${letter}</span>
+                <span class="option-text">${escapeHtml(cleanText)}</span>
+                <span class="option-status-badge">${badgeSvg}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        // Explanation Box
+        if (isAnswered) {
+          el.explanationBox.classList.remove('hidden', 'correct', 'wrong');
+          el.explanationBox.classList.add(ans.isCorrect ? 'correct' : 'wrong');
+          el.explanationTitle.textContent = ans.isCorrect
+            ? 'Correct Answer!'
+            : `Not Quite — Correct Option is ${letters[q.correctIndex] || q.correctIndex + 1}`;
+          el.explanationIcon.innerHTML = ans.isCorrect
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          el.explanationText.textContent = q.explanation;
+        } else {
+          el.explanationBox.classList.add('hidden');
+        }
+
+        // Navigation Buttons
+        el.btnPrevQuestion.disabled = idx === 0;
+        el.btnNextQuestion.disabled = !isAnswered;
+        el.nextBtnLabel.textContent = idx === total - 1 ? 'Finish & View Results' : 'Next Question';
+      }
+
+      function handleOptionSelect(optIdx) {
+        const quiz = state.activeQuiz;
+        if (!quiz) return;
+        const ans = state.answers[state.questionIndex];
+        if (ans.selectedIndex !== null) return;
+
+        cfaAudio.unlockAndSync();
+
+        const q = quiz.questions[state.questionIndex];
+        const isCorrect = optIdx === q.correctIndex;
+        ans.selectedIndex = optIdx;
+        ans.isCorrect = isCorrect;
+
+        renderSolverQuestion();
+
+        if (isCorrect) {
+          cfaAudio.playCorrect();
+          spawnCorrectSparkles();
+        } else {
+          cfaAudio.playWrong();
+        }
+      }
+
+      function launchConfetti() {
+        const colors = ['#FFE066', '#FF85A1', '#2EC4B6', '#FFD166', '#FF6B9D'];
+        el.confettiLayer.innerHTML = '';
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 96 + 2}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * 0.6}s`;
+          piece.style.animationDuration = `${1.8 + Math.random() * 0.9}s`;
+          el.confettiLayer.appendChild(piece);
+        }
+        window.setTimeout(() => {
+          el.confettiLayer.innerHTML = '';
+        }, 3000);
+      }
+
+      function finishQuiz() {
+        const quiz = state.activeQuiz;
+        if (!quiz) return;
+
+        const total = quiz.questions.length;
+        const correctCount = state.answers.filter((a) => a.isCorrect).length;
+        const percentage = Math.round((correctCount / total) * 100);
+        const durationSec = Math.max(1, Math.round((Date.now() - (state.quizStartTime || Date.now())) / 1000));
+
+        // Save to localStorage history
+        const entry = {
+          id: `hist_${Date.now()}`,
+          quizId: quiz.id,
+          quizTitle: quiz.quizTitle,
+          topic: quiz.topic,
+          score: correctCount,
+          total,
+          percentage,
+          durationSec,
+          completedAt: new Date().toISOString()
+        };
+        state.history = [entry, ...state.history].slice(0, 60);
+        saveHistory(state.history);
+
+        // Render Results View
+        el.resultsScoreBig.textContent = `${correctCount} / ${total}`;
+        el.resultsPercentage.textContent = `${percentage}% Accuracy • ${durationSec}s`;
+        el.resultsQuizTitle.textContent = quiz.quizTitle;
+
+        if (percentage >= 75) {
+          el.resultsTierBadge.textContent = 'Charterholder Pace';
+          el.resultsMessage.textContent = 'Strong CFA exam readiness! Keep the momentum rolling.';
+          cfaAudio.playComplete(true);
+          launchConfetti();
+        } else if (percentage >= 50) {
+          el.resultsTierBadge.textContent = 'Solid Progress';
+          el.resultsMessage.textContent = 'Good foundation — review the missed explanations below.';
+          cfaAudio.playComplete(false);
+        } else {
+          el.resultsTierBadge.textContent = 'Review & Rebuild';
+          el.resultsMessage.textContent = 'Use the explanations below to lock in these CFA concepts.';
+          cfaAudio.playComplete(false);
+        }
+
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        el.reviewList.innerHTML = quiz.questions
+          .map((q, idx) => {
+            const ans = state.answers[idx];
+            const chosenLetter = letters[ans.selectedIndex] || '?';
+            const correctLetter = letters[q.correctIndex] || '?';
+            const chosenText = stripOptionPrefix(q.options[ans.selectedIndex] || '');
+            const correctText = stripOptionPrefix(q.options[q.correctIndex] || '');
+
+            return `
+              <article class="review-item">
+                <div class="review-item-head">
+                  <span class="q-number-pill">Q${idx + 1}</span>
+                  <span class="review-status-pill ${ans.isCorrect ? 'correct' : 'wrong'}">
+                    ${ans.isCorrect ? 'Correct' : 'Missed'}
+                  </span>
+                </div>
+                <p class="review-q-text">${escapeHtml(q.question)}</p>
+                <p class="review-answer-line">
+                  <strong>Your Answer:</strong> ${chosenLetter}. ${escapeHtml(chosenText)}
+                </p>
+                ${
+                  !ans.isCorrect
+                    ? `<p class="review-answer-line"><strong>Correct Answer:</strong> ${correctLetter}. ${escapeHtml(correctText)}</p>`
+                    : ''
+                }
+                <p class="review-explanation">${escapeHtml(q.explanation)}</p>
+              </article>
+            `;
+          })
+          .join('');
+
+        switchView('results');
+      }
+
+      /* ==========================================================================
+         8. History & JSON Schema Guide Rendering
+         ========================================================================== */
+      function renderHistory() {
+        renderStats();
+
+        if (state.history.length === 0) {
+          el.historyList.innerHTML = `
+            <div class="empty-state-card">
+              <p class="empty-state-title">No Quiz Attempts Yet</p>
+              <p class="empty-state-sub">Complete any 4-question CFA quiz set to track your accuracy over time.</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.historyList.innerHTML = state.history
+          .map((item) => {
+            const dateStr = new Date(item.completedAt).toLocaleString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+            const tierClass = item.percentage >= 75 ? 'good' : item.percentage >= 50 ? 'mid' : 'low';
+            return `
+              <div class="history-card">
+                <div class="history-info">
+                  <h4 class="history-title">${escapeHtml(item.quizTitle)}</h4>
+                  <p class="history-meta">${escapeHtml(item.topic)} • ${dateStr} • ${item.durationSec || 0}s</p>
+                </div>
+                <div class="history-score-pill ${tierClass}">
+                  ${item.score}/${item.total} (${item.percentage}%)
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function getCleanSampleSchemaObject() {
+        const base = structuredCloneSafe(SAMPLE_QUIZZES[0]);
+        delete base.id;
+        delete base.isSample;
+        return base;
+      }
+
+      function renderSchemaPreview() {
+        el.schemaCodePreview.textContent = JSON.stringify(getCleanSampleSchemaObject(), null, 2);
+      }
+
+      /* ==========================================================================
+         9. Download Helpers (JSON & Single-File index.html)
+         ========================================================================== */
+      function triggerFileDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function downloadSingleFileHtml() {
+        cfaAudio.playClick();
+        triggerFileDownload(CLEAN_HTML_SNAPSHOT, 'index.html', 'text/html;charset=utf-8');
+        showToast('Downloaded standalone index.html!');
+      }
+
+      /* ==========================================================================
+         10. Audio UI Synchronization
+         ========================================================================== */
+      function syncAudioUI() {
+        const { bgmEnabled, sfxEnabled, volume, mood } = cfaAudio.prefs;
+
+        el.btnToggleMusic.setAttribute('aria-pressed', String(bgmEnabled));
+        el.btnToggleMusic.classList.toggle('is-playing', bgmEnabled);
+        el.musicBtnLabel.textContent = bgmEnabled ? 'On' : 'Music';
+
+        el.btnToggleSfx.setAttribute('aria-pressed', String(sfxEnabled));
+        el.iconSfxOn.classList.toggle('hidden', !sfxEnabled);
+        el.iconSfxOff.classList.toggle('hidden', sfxEnabled);
+        el.sfxBtnLabel.textContent = sfxEnabled ? 'SFX' : 'Muted';
+
+        el.switchMusic.classList.toggle('active', bgmEnabled);
+        el.switchMusic.setAttribute('aria-checked', String(bgmEnabled));
+
+        el.switchSfx.classList.toggle('active', sfxEnabled);
+        el.switchSfx.setAttribute('aria-checked', String(sfxEnabled));
+
+        const pct = Math.round(volume * 100);
+        el.volumeSlider.value = String(pct);
+        el.volumeValueLabel.textContent = `${pct}%`;
+
+        el.moodCalm.classList.toggle('active', mood === 'calm');
+        el.moodFocus.classList.toggle('active', mood === 'focus');
+      }
+
+      /* ==========================================================================
+         11. Event Listeners
+         ========================================================================== */
+      function bindEvents() {
+        // Bottom Nav Tabs
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            cfaAudio.unlockAndSync();
+            cfaAudio.playClick();
+            const target = tab.dataset.tab;
+            state.activeTab = target;
+            if (target === 'library') renderLibrary();
+            if (target === 'history') renderHistory();
+            if (target === 'schema') renderSchemaPreview();
+            switchView(target);
+          });
+        });
+
+        // Header Back Button
+        el.btnBackToHome.addEventListener('click', () => {
+          cfaAudio.playClick();
+          renderLibrary();
+          switchView(state.activeTab || 'library');
+        });
+
+        // Header Audio Toggles
+        el.btnToggleMusic.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          const enabled = cfaAudio.toggleBgm();
+          syncAudioUI();
+          showToast(enabled ? 'Study music playing' : 'Study music paused');
+        });
+
+        el.btnToggleSfx.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          const enabled = cfaAudio.toggleSfx();
+          syncAudioUI();
+          showToast(enabled ? 'Sound effects enabled' : 'Sound effects muted');
+        });
+
+        // Audio Settings Modal
+        el.btnOpenAudioSheet.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.playClick();
+          syncAudioUI();
+          el.audioModal.classList.remove('hidden');
+        });
+
+        [el.btnCloseAudioModal, el.btnDoneAudioModal].forEach((btn) => {
+          btn.addEventListener('click', () => {
+            cfaAudio.playClick();
+            el.audioModal.classList.add('hidden');
+          });
+        });
+
+        el.audioModal.addEventListener('click', (e) => {
+          if (e.target === el.audioModal) el.audioModal.classList.add('hidden');
+        });
+
+        el.switchMusic.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.toggleBgm();
+          syncAudioUI();
+        });
+
+        el.switchSfx.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.toggleSfx();
+          syncAudioUI();
+        });
+
+        el.volumeSlider.addEventListener('input', (e) => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.setVolume(Number(e.target.value) / 100);
+          el.volumeValueLabel.textContent = `${e.target.value}%`;
+        });
+
+        [el.moodCalm, el.moodFocus].forEach((btn) => {
+          btn.addEventListener('click', () => {
+            cfaAudio.unlockAndSync();
+            cfaAudio.playClick();
+            cfaAudio.setMood(btn.dataset.mood);
+            syncAudioUI();
+          });
+        });
+
+        el.btnTestCorrectSfx.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.playCorrect();
+        });
+
+        // File Upload JSON
+        el.jsonFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = importQuizFromText(String(reader.result));
+              cfaAudio.playCorrect();
+              showToast(`Imported "${imported[0].quizTitle}"!`);
+            } catch (err) {
+              cfaAudio.playWrong();
+              showToast(err.message);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Paste JSON Modal
+        el.btnOpenPasteModal.addEventListener('click', () => {
+          cfaAudio.unlockAndSync();
+          cfaAudio.playClick();
+          el.pasteJsonError.classList.add('hidden');
+          el.pasteModal.classList.remove('hidden');
+        });
+
+        el.btnClosePasteModal.addEventListener('click', () => {
+          cfaAudio.playClick();
+          el.pasteModal.classList.add('hidden');
+        });
+
+        el.pasteModal.addEventListener('click', (e) => {
+          if (e.target === el.pasteModal) el.pasteModal.classList.add('hidden');
+        });
+
+        el.btnFillSamplePaste.addEventListener('click', () => {
+          cfaAudio.playClick();
+          el.pasteJsonTextarea.value = JSON.stringify(getCleanSampleSchemaObject(), null, 2);
+          el.pasteJsonError.classList.add('hidden');
+        });
+
+        el.btnSavePastedJson.addEventListener('click', () => {
+          const raw = el.pasteJsonTextarea.value.trim();
+          if (!raw) {
+            el.pasteJsonError.textContent = 'Please paste JSON content before saving.';
+            el.pasteJsonError.classList.remove('hidden');
+            cfaAudio.playWrong();
+            return;
+          }
+          try {
+            const imported = importQuizFromText(raw);
+            cfaAudio.playCorrect();
+            el.pasteJsonTextarea.value = '';
+            el.pasteJsonError.classList.add('hidden');
+            el.pasteModal.classList.add('hidden');
+            showToast(`Saved "${imported[0].quizTitle}"!`);
+          } catch (err) {
+            cfaAudio.playWrong();
+            el.pasteJsonError.textContent = err.message;
+            el.pasteJsonError.classList.remove('hidden');
+          }
+        });
+
+        // Download Full App HTML buttons
+        el.btnDownloadAppHtml.addEventListener('click', downloadSingleFileHtml);
+        el.btnDownloadAppHtmlGuide.addEventListener('click', downloadSingleFileHtml);
+
+        // Restore Sample Quizzes
+        el.btnRestoreSamples.addEventListener('click', () => {
+          cfaAudio.playClick();
+          const existingIds = new Set(state.quizzes.map((q) => q.id));
+          const toAdd = SAMPLE_QUIZZES.filter((s) => !existingIds.has(s.id));
+          if (toAdd.length === 0) {
+            showToast('All built-in CFA sample sets are already in your library.');
+            return;
+          }
+          state.quizzes = [...state.quizzes, ...structuredCloneSafe(toAdd)];
+          saveLibrary(state.quizzes);
+          renderLibrary();
+          showToast(`Restored ${toAdd.length} sample quiz set(s)!`);
+        });
+
+        // Quiz List Delegated Actions
+        el.quizList.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const quizId = btn.dataset.quizId;
+
+          if (action === 'start') {
+            startQuiz(quizId);
+          } else if (action === 'export') {
+            cfaAudio.playClick();
+            const quiz = state.quizzes.find((q) => q.id === quizId);
+            if (!quiz) return;
+            const exportObj = structuredCloneSafe(quiz);
+            delete exportObj.id;
+            delete exportObj.isSample;
+            const slug = quiz.quizTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cfa-quiz';
+            triggerFileDownload(JSON.stringify(exportObj, null, 2), `${slug}.json`, 'application/json');
+            showToast('Quiz JSON downloaded!');
+          } else if (action === 'delete') {
+            cfaAudio.playClick();
+            state.quizzes = state.quizzes.filter((q) => q.id !== quizId);
+            saveLibrary(state.quizzes);
+            renderLibrary();
+            showToast('Quiz removed from library.');
+          }
+        });
+
+        // Vignette Toggle
+        el.btnToggleVignette.addEventListener('click', () => {
+          cfaAudio.playClick();
+          state.vignetteExpanded = !state.vignetteExpanded;
+          el.btnToggleVignette.setAttribute('aria-expanded', String(state.vignetteExpanded));
+          el.vignetteToggleHint.textContent = state.vignetteExpanded ? 'Hide' : 'Read Case';
+          el.vignetteBody.classList.toggle('collapsed', !state.vignetteExpanded);
+        });
+
+        // Hint Button
+        el.btnShowHint.addEventListener('click', () => {
+          const quiz = state.activeQuiz;
+          if (!quiz) return;
+          const q = quiz.questions[state.questionIndex];
+          if (!q.hint) return;
+          const ans = state.answers[state.questionIndex];
+          ans.hintUsed = !ans.hintUsed;
+          if (ans.hintUsed) {
+            cfaAudio.playHint();
+          } else {
+            cfaAudio.playClick();
+          }
+          renderSolverQuestion();
+        });
+
+        // Option Selection
+        el.optionsContainer.addEventListener('click', (e) => {
+          const optBtn = e.target.closest('.option-card');
+          if (!optBtn || optBtn.disabled) return;
+          handleOptionSelect(Number(optBtn.dataset.optionIndex));
+        });
+
+        // Solver Navigation
+        el.btnPrevQuestion.addEventListener('click', () => {
+          if (state.questionIndex > 0) {
+            cfaAudio.playClick();
+            state.questionIndex -= 1;
+            renderSolverQuestion();
+            el.appMain.scrollTop = 0;
+          }
+        });
+
+        el.btnNextQuestion.addEventListener('click', () => {
+          if (!state.activeQuiz) return;
+          cfaAudio.playClick();
+          if (state.questionIndex < state.activeQuiz.questions.length - 1) {
+            state.questionIndex += 1;
+            renderSolverQuestion();
+            el.appMain.scrollTop = 0;
+          } else {
+            finishQuiz();
+          }
+        });
+
+        // Results Actions
+        el.btnRetryQuiz.addEventListener('click', () => {
+          if (!state.activeQuiz) return;
+          startQuiz(state.activeQuiz.id);
+        });
+
+        el.btnResultsHome.addEventListener('click', () => {
+          cfaAudio.playClick();
+          renderLibrary();
+          switchView('library');
+        });
+
+        // Clear History
+        el.btnClearHistory.addEventListener('click', () => {
+          cfaAudio.playClick();
+          if (state.history.length === 0) {
+            showToast('History is already empty.');
+            return;
+          }
+          state.history = [];
+          saveHistory(state.history);
+          renderHistory();
+          showToast('Quiz history cleared.');
+        });
+
+        // Schema Guide Actions
+        el.btnCopySchema.addEventListener('click', async () => {
+          cfaAudio.playClick();
+          const text = JSON.stringify(getCleanSampleSchemaObject(), null, 2);
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Sample JSON copied to clipboard!');
+          } catch {
+            showToast('Copy failed — use Download Sample instead.');
+          }
+        });
+
+        el.btnDownloadSampleJson.addEventListener('click', () => {
+          cfaAudio.playClick();
+          const text = JSON.stringify(getCleanSampleSchemaObject(), null, 2);
+          triggerFileDownload(text, 'cfa-sample-quiz.json', 'application/json');
+          showToast('Downloaded cfa-sample-quiz.json!');
+        });
+      }
+
+      /* ==========================================================================
+         12. Initialize Application
+         ========================================================================== */
+      function init() {
+        state.quizzes = loadLibrary();
+        state.history = loadHistory();
+        bindEvents();
+        syncAudioUI();
+        renderLibrary();
+        renderSchemaPreview();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
