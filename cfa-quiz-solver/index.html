@@ -2008,7 +2008,7 @@
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                   </svg>
-                  <span id="listenVignetteLabel">Listen Case</span>
+                  <span id="listenVignetteLabel">Speak Case</span>
                 </button>
               </div>
             </div>
@@ -2039,7 +2039,7 @@
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                 </svg>
-                <span id="listenQuestionLabel">Listen Full Q</span>
+                <span id="listenQuestionLabel">Speak Question</span>
               </button>
             </div>
 
@@ -2058,7 +2058,7 @@
                       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                       <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                     </svg>
-                    <span id="listenHintSolutionLabel">Listen Explanation</span>
+                    <span id="listenHintSolutionLabel">Speak Explanation</span>
                   </button>
                 </div>
               </div>
@@ -2080,7 +2080,7 @@
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                   </svg>
-                  <span id="listenExplanationLabel">Listen Answer</span>
+                  <span id="listenExplanationLabel">Speak Answer</span>
                 </button>
                 <button type="button" class="mini-action-btn reattempt-btn" id="btnReattemptQuestion">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3058,10 +3058,30 @@
       /* ==========================================================================
          5. Navigation & View Switching
          ========================================================================== */
+      let activeUtterance = null;
+      let speechDelayTimer = null;
+
+      function pickEnglishVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => /^en[-_](IN|US|GB)/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
+
       function stopSpeech() {
+        if (speechDelayTimer) {
+          window.clearTimeout(speechDelayTimer);
+          speechDelayTimer = null;
+        }
+        activeUtterance = null;
         if ('speechSynthesis' in window) {
           try {
-            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
           } catch {
             // Safe ignore
           }
@@ -3073,53 +3093,83 @@
       function syncSpeechUI() {
         const src = state.speechSource;
         el.btnListenQuestion.classList.toggle('is-speaking', src === 'question');
-        el.listenQuestionLabel.textContent = src === 'question' ? 'Stop Audio' : 'Listen Full Q';
+        el.listenQuestionLabel.textContent = src === 'question' ? 'Stop Speak' : 'Speak Question';
 
         el.btnListenVignette.classList.toggle('is-speaking', src === 'vignette');
-        el.listenVignetteLabel.textContent = src === 'vignette' ? 'Stop Case' : 'Listen Case';
+        el.listenVignetteLabel.textContent = src === 'vignette' ? 'Stop Speak' : 'Speak Case';
 
         el.btnListenExplanation.classList.toggle('is-speaking', src === 'explanation');
-        el.listenExplanationLabel.textContent = src === 'explanation' ? 'Stop Audio' : 'Listen Answer';
+        el.listenExplanationLabel.textContent = src === 'explanation' ? 'Stop Speak' : 'Speak Answer';
 
         el.btnListenHintSolution.classList.toggle('is-speaking', src === 'hintSolution');
-        el.listenHintSolutionLabel.textContent = src === 'hintSolution' ? 'Stop Audio' : 'Listen Explanation';
+        el.listenHintSolutionLabel.textContent = src === 'hintSolution' ? 'Stop Speak' : 'Speak Explanation';
       }
 
       function toggleSpeak(text, sourceKey) {
         if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-          showToast('Voice read-aloud is not supported in this browser.');
+          showToast('Text-to-Speech is not supported in this browser.');
           return;
         }
+
         const wasSame = state.speechSource === sourceKey;
+        const wasBusy = Boolean(
+          state.speechSource !== null ||
+          window.speechSynthesis.speaking ||
+          window.speechSynthesis.pending
+        );
+
         stopSpeech();
         if (wasSame) {
           return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.96;
-        utterance.pitch = 1;
-        utterance.onend = () => {
-          if (state.speechSource === sourceKey) {
-            state.speechSource = null;
-            syncSpeechUI();
+        const startSpeaking = () => {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = 0.96;
+          utterance.pitch = 1;
+          const voice = pickEnglishVoice();
+          if (voice) {
+            utterance.voice = voice;
           }
-        };
-        utterance.onerror = () => {
-          if (state.speechSource === sourceKey) {
+
+          activeUtterance = utterance;
+          utterance.onend = () => {
+            if (activeUtterance === utterance) {
+              activeUtterance = null;
+              state.speechSource = null;
+              syncSpeechUI();
+            }
+          };
+          utterance.onerror = () => {
+            if (activeUtterance === utterance) {
+              activeUtterance = null;
+              state.speechSource = null;
+              syncSpeechUI();
+            }
+          };
+
+          state.speechSource = sourceKey;
+          syncSpeechUI();
+
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+            window.speechSynthesis.speak(utterance);
+          } catch {
+            activeUtterance = null;
             state.speechSource = null;
             syncSpeechUI();
+            showToast('Could not start Text-to-Speech.');
           }
         };
 
-        state.speechSource = sourceKey;
-        syncSpeechUI();
-        try {
-          window.speechSynthesis.speak(utterance);
-        } catch {
-          state.speechSource = null;
-          syncSpeechUI();
-          showToast('Could not start voice playback.');
+        // Avoid Chrome/Android bug where cancel() + speak() in same tick drops speech
+        if (wasBusy) {
+          speechDelayTimer = window.setTimeout(startSpeaking, 65);
+        } else {
+          startSpeaking();
         }
       }
 
@@ -4062,6 +4112,9 @@
       function init() {
         state.quizzes = loadLibrary();
         state.history = loadHistory();
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.getVoices === 'function') {
+          window.speechSynthesis.getVoices();
+        }
         bindEvents();
         syncAudioUI();
         renderLibrary();
